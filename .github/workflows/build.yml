@@ -13,7 +13,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # The runner image already ships the Android SDK (ANDROID_HOME is set).
+      # android-actions/setup-android@v3 fails on ubuntu-26.04, so it is not used.
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: ./gradlew --no-daemon assembleRelease
