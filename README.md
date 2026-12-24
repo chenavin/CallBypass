@@ -14,9 +14,12 @@ Built for a Pixel 10a on Android 16. Works on Android 12 and newer.
 3. If the phone is in normal ring mode and DND is off, it just raises the ring volume
    to the maximum and the phone rings as usual.
 4. Otherwise it plays your ringtone itself on the **alarm** sound channel at full
-   volume, with vibration. Vibrate and silent mode do not mute alarms. If DND is on,
-   it switches DND to "Alarms only" for the length of the call so the ring gets
-   through.
+   volume, with vibration. Vibrate, silent and DND do not mute alarms, so the ringer
+   mode and DND are left alone.
+   - If your DND settings block alarms, it allows them for the length of the call.
+   - If a mode (such as Bedtime or a schedule) blocks alarms, the only way to ring is
+     to turn that mode off. It stays off after the call, and a notification says so.
+     Allow **Alarms** in the mode's settings to avoid this.
 5. When you answer, decline, or the caller hangs up, it stops and puts every setting
    back. It never rings for more than 90 seconds. The notification has a **Silence**
    button.
@@ -25,6 +28,9 @@ Notes on the design:
 
 - Android's call screening API is not called for numbers in your contacts, so the
   app uses the phone state broadcast plus the call log permission to get the number.
+- DND is not switched to "Alarms only" and back, except in the mode case above. Android
+  sets the ringer to silent in "Alarms only", and going from there back to normal DND
+  leaves it silent after DND ends. It also turns a scheduled DND into a manual one.
 - `targetSdk` is 34 on purpose. Apps that target Android 15 (API 35) or newer can no
   longer turn off a Do Not Disturb that the user switched on. Sideloaded apps do not
   need the Play Store's target level.

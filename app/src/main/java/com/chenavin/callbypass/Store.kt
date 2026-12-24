@@ -62,43 +62,36 @@ class Store(context: Context) {
         return da.takeLast(9).trimStart('0') == db.takeLast(9).trimStart('0')
     }
 
-    // ---- Settings saved while we are overriding them, so they can be put back ----
+    // ---- What was changed for the current call, so it can be put back ----
 
-    val hasSavedAudioState: Boolean get() = prefs.contains(KEY_SAVED_ALARM_VOL)
-
-    fun saveAudioState(alarmVolume: Int, ringVolume: Int, interruptionFilter: Int, changedFilter: Boolean) {
-        prefs.edit()
-            .putInt(KEY_SAVED_ALARM_VOL, alarmVolume)
-            .putInt(KEY_SAVED_RING_VOL, ringVolume)
-            .putInt(KEY_SAVED_FILTER, interruptionFilter)
-            .putBoolean(KEY_CHANGED_FILTER, changedFilter)
-            .commit()
-    }
-
-    fun markFilterChanged() {
-        prefs.edit().putBoolean(KEY_CHANGED_FILTER, true).commit()
-    }
-
-    val savedAlarmVolume get() = prefs.getInt(KEY_SAVED_ALARM_VOL, -1)
-    val savedRingVolume get() = prefs.getInt(KEY_SAVED_RING_VOL, -1)
-    val savedFilter get() = prefs.getInt(KEY_SAVED_FILTER, 0)
-    val changedFilter get() = prefs.getBoolean(KEY_CHANGED_FILTER, false)
-
-    fun clearAudioState() {
-        prefs.edit()
-            .remove(KEY_SAVED_ALARM_VOL)
-            .remove(KEY_SAVED_RING_VOL)
-            .remove(KEY_SAVED_FILTER)
-            .remove(KEY_CHANGED_FILTER)
-            .commit()
-    }
+    var changes: Changes?
+        get() {
+            if (!prefs.getBoolean(KEY_CHANGED, false)) return null
+            return Changes(
+                alarmVolume = prefs.getInt(KEY_ALARM_VOLUME, -1).takeIf { it >= 0 },
+                ringVolume = prefs.getInt(KEY_RING_VOLUME, -1).takeIf { it >= 0 },
+                allowedAlarmsInDnd = prefs.getBoolean(KEY_ALLOWED_ALARMS, false),
+                switchedToAlarmsOnly = prefs.getBoolean(KEY_ALARMS_ONLY, false),
+            )
+        }
+        set(value) {
+            // commit, not apply: it must be on disk before the phone's settings change.
+            prefs.edit()
+                .putBoolean(KEY_CHANGED, value != null)
+                .putInt(KEY_ALARM_VOLUME, value?.alarmVolume ?: -1)
+                .putInt(KEY_RING_VOLUME, value?.ringVolume ?: -1)
+                .putBoolean(KEY_ALLOWED_ALARMS, value?.allowedAlarmsInDnd ?: false)
+                .putBoolean(KEY_ALARMS_ONLY, value?.switchedToAlarmsOnly ?: false)
+                .commit()
+        }
 
     private companion object {
         const val KEY_ENABLED = "enabled"
         const val KEY_CONTACTS = "contacts"
-        const val KEY_SAVED_ALARM_VOL = "saved_alarm_volume"
-        const val KEY_SAVED_RING_VOL = "saved_ring_volume"
-        const val KEY_SAVED_FILTER = "saved_filter"
-        const val KEY_CHANGED_FILTER = "changed_filter"
+        const val KEY_CHANGED = "changed"
+        const val KEY_ALARM_VOLUME = "changed_alarm_volume"
+        const val KEY_RING_VOLUME = "changed_ring_volume"
+        const val KEY_ALLOWED_ALARMS = "changed_allowed_alarms"
+        const val KEY_ALARMS_ONLY = "changed_alarms_only"
     }
 }
