@@ -14,8 +14,8 @@ android {
         // Do Not Disturb that the user turned on. This app is sideloaded, so
         // the Play Store target requirement does not apply.
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     signingConfigs {
@@ -44,4 +44,8 @@ android {
 
 kotlin {
     jvmToolchain(17)
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }
