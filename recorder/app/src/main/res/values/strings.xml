@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Call Recorder Test</string>
+    <string name="a11y_description">Lets Call Recorder Test use the microphone during a phone call when you tap Record. It does not read your screen, and the app has no internet access.</string>
+</resources>
